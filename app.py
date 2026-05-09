@@ -27,16 +27,20 @@ try:
     st.subheader("Resumen General")
     col1, col2 = st.columns(2)
     with col1:
-        total_2014 = df_historico[df_historico['Año'] == 2014]['Nacimientos'].values[0]
-        total_2023 = df_historico[df_historico['Año'] == 2023]['Nacimientos'].values[0]
-        diferencia = total_2023 - total_2014
-        porcentaje_cambio = (diferencia / total_2014) * 100
+        primer_año = df_historico['Año'].min()
+        ultimo_año = df_historico['Año'].max()
         
-        st.metric(label="Nacimientos en 2023", value=f"{total_2023:,}", delta=f"{porcentaje_cambio:.2f}% vs 2014")
+        total_inicial = df_historico[df_historico['Año'] == primer_año]['Nacimientos'].values[0]
+        total_final = df_historico[df_historico['Año'] == ultimo_año]['Nacimientos'].values[0]
+        
+        diferencia = total_final - total_inicial
+        porcentaje_cambio = (diferencia / total_inicial) * 100
+        
+        st.metric(label=f"Nacimientos en {ultimo_año}", value=f"{total_final:,}", delta=f"{porcentaje_cambio:.2f}% vs {primer_año}")
     
     with col2:
         promedio = int(df_historico['Nacimientos'].mean())
-        st.metric(label="Promedio Anual (10 años)", value=f"{promedio:,}")
+        st.metric(label="Promedio Anual (Histórico)", value=f"{promedio:,}")
 
     # Gráfico de líneas - Histórico
     st.markdown("---")
@@ -46,7 +50,7 @@ try:
         x="Año", 
         y="Nacimientos", 
         markers=True, 
-        title="Nacimientos en Colombia (2014-2023)",
+        title=f"Nacimientos en Colombia ({primer_año}-{ultimo_año})",
         labels={"Año": "Año de Registro", "Nacimientos": "Total de Nacimientos"}
     )
     
@@ -59,7 +63,7 @@ try:
     
     # Sección de análisis por demografía y geografía
     st.markdown("---")
-    st.subheader("Distribución Demográfica y Geográfica (Referencia 2023)")
+    st.subheader(f"Distribución Demográfica y Geográfica (Referencia {ultimo_año})")
     
     col_chart1, col_chart2 = st.columns(2)
     
